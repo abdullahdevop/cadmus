@@ -430,7 +430,7 @@ CADMUS - A Literary Boutique
                                 message,
                                 settings.DEFAULT_FROM_EMAIL,
                                 [data["email"]],
-                                fail_silently=False,
+                                fail_silently=True,
                             )
                         )
 
