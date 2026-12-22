@@ -4,7 +4,7 @@ from django.db import transaction
 from django.db.models import F
 from django.utils.html import format_html
 
-from .models import Category, Product, Order, OrderItem, Review
+from .models import Category, Product, Order, OrderItem, Review, PaymentSettings
 
 
 # ==========================================
@@ -461,4 +461,47 @@ class OrderAdmin(admin.ModelAdmin):
 
         list_editable = ("is_approved",)
 
-        readonly_fields = ("created_at",)   
+        readonly_fields = ("created_at",) 
+
+
+
+    # ==========================================
+# PAYMENT SETTINGS ADMIN
+# ==========================================
+
+    @admin.register(PaymentSettings)
+    class PaymentSettingsAdmin(admin.ModelAdmin):
+
+        fieldsets = (
+        ("Bank Transfer Details", {
+            "fields": (
+                "bank_name",
+                "bank_account_title",
+                "bank_account_number",
+                "bank_iban",
+            )
+        }),
+
+        ("Easypaisa Details", {
+            "fields": (
+                "easypaisa_account_title",
+                "easypaisa_number",
+            )
+        }),
+
+        ("JazzCash Details", {
+            "fields": (
+                "jazzcash_account_title",
+                "jazzcash_number",
+            )
+        }),
+    )
+
+        def has_add_permission(self, request):
+            return not PaymentSettings.objects.exists()
+
+        def has_delete_permission(self, request, obj=None):
+            return False  
+
+
+    

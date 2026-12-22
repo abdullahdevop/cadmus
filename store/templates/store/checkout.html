@@ -26,6 +26,7 @@
             {% endif %}
 
             <div class="checkout-card">
+
                 <div class="checkout-card-heading">
                     <span class="checkout-number">01</span>
                     <div>
@@ -35,21 +36,36 @@
                 </div>
 
                 <div class="checkout-fields">
+
                     {% for field in form %}
                         {% if field.name != "payment_method" and field.name != "payment_reference" and field.name != "payment_screenshot" %}
+
                             <div class="checkout-field {% if field.name == 'address' or field.name == 'notes' %}full-width{% endif %}">
-                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                </label>
+
                                 {{ field }}
+
                                 {% if field.errors %}
-                                    <div class="field-error">{{ field.errors }}</div>
+                                    <div class="field-error">
+                                        {{ field.errors }}
+                                    </div>
                                 {% endif %}
+
                             </div>
+
                         {% endif %}
                     {% endfor %}
+
                 </div>
+
             </div>
 
+
             <div class="checkout-card">
+
                 <div class="checkout-card-heading">
                     <span class="checkout-number">02</span>
                     <div>
@@ -59,94 +75,333 @@
                 </div>
 
                 <div class="checkout-fields">
+
                     <div class="checkout-field full-width">
+
                         <label for="{{ form.payment_method.id_for_label }}">
                             Select Payment Method
                         </label>
+
                         {{ form.payment_method }}
+
                         {% if form.payment_method.errors %}
-                            <div class="field-error">{{ form.payment_method.errors }}</div>
+                            <div class="field-error">
+                                {{ form.payment_method.errors }}
+                            </div>
                         {% endif %}
+
                     </div>
 
-                    <div class="checkout-field full-width">
-                        <label for="{{ form.payment_reference.id_for_label }}">
-                            Transaction ID / Reference
-                        </label>
-                        {{ form.payment_reference }}
-                        {% if form.payment_reference.errors %}
-                            <div class="field-error">{{ form.payment_reference.errors }}</div>
-                        {% endif %}
-                    </div>
+
+                
+
 
                     <div class="checkout-field full-width">
+
                         <label for="{{ form.payment_screenshot.id_for_label }}">
                             Payment Screenshot
                         </label>
+
                         {{ form.payment_screenshot }}
+
                         {% if form.payment_screenshot.errors %}
-                            <div class="field-error">{{ form.payment_screenshot.errors }}</div>
+                            <div class="field-error">
+                                {{ form.payment_screenshot.errors }}
+                            </div>
                         {% endif %}
+
                     </div>
+
                 </div>
 
-                <div class="payment-help">
-                    <p><strong>Bank Transfer:</strong> Account details will be shared by CADMUS.</p>
-                    <p><strong>Easypaisa / JazzCash:</strong> Payment details will be shared by CADMUS.</p>
-                    <p>For transfers, upload your payment proof. Our team will verify it manually.</p>
-                    <p>For Cash on Delivery, pay when your parcel arrives.</p>
+
+                <div class="payment-help" id="payment-help">
+
+                    <!-- BANK TRANSFER -->
+
+                    <div class="payment-option" data-method="bank" hidden>
+
+                        <h3>Bank Transfer Details</h3>
+
+                        {% if payment_settings and payment_settings.bank_name %}
+
+                            <p>
+                                <strong>Bank:</strong>
+                                {{ payment_settings.bank_name }}
+                            </p>
+
+                            <p>
+                                <strong>Account Title:</strong>
+                                {{ payment_settings.bank_account_title }}
+                            </p>
+
+                            <p>
+                                <strong>Account Number:</strong>
+                                {{ payment_settings.bank_account_number }}
+                            </p>
+
+                            {% if payment_settings.bank_iban %}
+                                <p>
+                                    <strong>IBAN:</strong>
+                                    {{ payment_settings.bank_iban }}
+                                </p>
+                            {% endif %}
+
+                        {% else %}
+
+                            <p>
+                                Bank details are currently unavailable.
+                                Please contact CADMUS.
+                            </p>
+
+                        {% endif %}
+
+                        <p>
+                            Transfer the amount and upload your payment
+                            proof below. Our team will verify it manually.
+                        </p>
+
+                    </div>
+
+
+                    <!-- EASYPAISA -->
+
+                    <div class="payment-option" data-method="easypaisa" hidden>
+
+                        <h3>Easypaisa Details</h3>
+
+                        {% if payment_settings and payment_settings.easypaisa_number %}
+
+                            <p>
+                                <strong>Account Title:</strong>
+                                {{ payment_settings.easypaisa_account_title }}
+                            </p>
+
+                            <p>
+                                <strong>Easypaisa Number:</strong>
+                                {{ payment_settings.easypaisa_number }}
+                            </p>
+
+                        {% else %}
+
+                            <p>
+                                Easypaisa details are currently unavailable.
+                                Please contact CADMUS.
+                            </p>
+
+                        {% endif %}
+
+                        <p>
+                            Send payment and upload your payment proof below.
+                        </p>
+
+                    </div>
+
+
+                    <!-- JAZZCASH -->
+
+                    <div class="payment-option" data-method="jazzcash" hidden>
+
+                        <h3>JazzCash Details</h3>
+
+                        {% if payment_settings and payment_settings.jazzcash_number %}
+
+                            <p>
+                                <strong>Account Title:</strong>
+                                {{ payment_settings.jazzcash_account_title }}
+                            </p>
+
+                            <p>
+                                <strong>JazzCash Number:</strong>
+                                {{ payment_settings.jazzcash_number }}
+                            </p>
+
+                        {% else %}
+
+                            <p>
+                                JazzCash details are currently unavailable.
+                                Please contact CADMUS.
+                            </p>
+
+                        {% endif %}
+
+                        <p>
+                            Send payment and upload your payment proof below.
+                        </p>
+
+                    </div>
+
+
+                    <!-- CASH ON DELIVERY -->
+
+                    <div class="payment-option" data-method="cod" hidden>
+
+                        <h3>Cash on Delivery</h3>
+
+                        <p>
+                            Pay when your parcel arrives.
+                            No advance payment is required.
+                        </p>
+
+                    </div>
+
+
+                    <!-- DEFAULT MESSAGE -->
+
+                    <div class="payment-option" data-method="default">
+
+                        <p>
+                            Select a payment method to view its payment instructions.
+                        </p>
+
+                    </div>
+
                 </div>
+
             </div>
 
         </div>
 
+
+        <!-- ORDER SUMMARY -->
+
         <aside class="checkout-summary">
+
             <p class="eyebrow">YOUR SELECTION</p>
+
             <h2>Order Summary</h2>
 
             {% for item in cart_items %}
+
                 <div class="checkout-summary-item">
+
                     <div>
+
                         <h3>{{ item.product.name }}</h3>
 
                         <div class="checkout-quantity">
+
                             <span>Qty</span>
+
                             <span class="checkout-quantity-number">
                                 {{ item.quantity }}
                             </span>
+
                         </div>
+
                     </div>
 
-                    <strong>Rs. {{ item.item_total|floatformat:0 }}</strong>
+                    <strong>
+                        Rs. {{ item.item_total|floatformat:0 }}
+                    </strong>
+
                 </div>
+
             {% endfor %}
 
-            <div class="checkout-total-row">
-                <span>Subtotal</span>
-                <span>Rs. {{ subtotal|floatformat:0 }}</span>
-            </div>
 
             <div class="checkout-total-row">
-                <span>Delivery</span>
-                <span>To be confirmed</span>
+
+                <span>Subtotal</span>
+
+                <span>
+                    Rs. {{ subtotal|floatformat:0 }}
+                </span>
+
             </div>
+
+
+            <div class="checkout-total-row">
+
+                <span>Delivery</span>
+
+                <span>To be confirmed</span>
+
+            </div>
+
 
             <div class="checkout-total-row final-total">
+
                 <strong>Total</strong>
-                <strong>Rs. {{ total|floatformat:0 }}</strong>
+
+                <strong>
+                    Rs. {{ total|floatformat:0 }}
+                </strong>
+
             </div>
+
 
             <button type="submit" class="place-order-button">
                 Place My Order
             </button>
 
+
             <p class="checkout-note">
-                Thank you for choosing CADMUS. Every little order means a lot.
+                Thank you for choosing CADMUS.
+                Every little order means a lot.
             </p>
+
         </aside>
 
     </form>
 
 </section>
+
+
+<!-- PAYMENT METHOD SWITCHING -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const paymentSelect = document.getElementById(
+        "{{ form.payment_method.id_for_label }}"
+    );
+
+    const paymentOptions = document.querySelectorAll(
+        ".payment-option"
+    );
+
+    function updatePaymentInstructions() {
+
+        const selectedMethod = paymentSelect.value;
+
+        let matchingOption = false;
+
+        paymentOptions.forEach(function (option) {
+
+            if (option.dataset.method === selectedMethod) {
+
+                option.hidden = false;
+                matchingOption = true;
+
+            } else {
+
+                option.hidden = true;
+
+            }
+
+        });
+
+        if (!matchingOption) {
+
+            paymentOptions.forEach(function (option) {
+                option.hidden = option.dataset.method !== "default";
+            });
+
+        }
+
+    }
+
+    paymentSelect.addEventListener(
+        "change",
+        updatePaymentInstructions
+    );
+
+    updatePaymentInstructions();
+
+});
+
+</script>
 
 {% endblock %}

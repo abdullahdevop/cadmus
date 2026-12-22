@@ -236,3 +236,31 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.reviewer_name} - {self.product.name}"
+
+
+
+class PaymentSettings(models.Model):
+
+    bank_name = models.CharField(max_length=100, blank=True)
+    bank_account_title = models.CharField(max_length=150, blank=True)
+    bank_account_number = models.CharField(max_length=100, blank=True)
+    bank_iban = models.CharField(max_length=100, blank=True)
+
+    easypaisa_account_title = models.CharField(max_length=150, blank=True)
+    easypaisa_number = models.CharField(max_length=30, blank=True)
+
+    jazzcash_account_title = models.CharField(max_length=150, blank=True)
+    jazzcash_number = models.CharField(max_length=30, blank=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return "CADMUS Payment Details"
+
+    class Meta:
+        verbose_name = "Payment Settings"
+        verbose_name_plural = "Payment Settings"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)

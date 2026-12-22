@@ -8,7 +8,7 @@ from .forms import ReviewForm
 from .models import Review
 from django.contrib import messages
 from .forms import CheckoutForm
-from .models import Order, OrderItem, Category, Product
+from .models import Category, Product, Order, OrderItem, Review, PaymentSettings
 from django.core.mail import send_mail
 from django.conf import settings
 
@@ -430,7 +430,7 @@ CADMUS - A Literary Boutique
                                 message,
                                 settings.DEFAULT_FROM_EMAIL,
                                 [data["email"]],
-                                fail_silently=True,
+                                fail_silently=False,
                             )
                         )
 
@@ -449,12 +449,15 @@ CADMUS - A Literary Boutique
     else:
         form = CheckoutForm()
 
+    payment_settings = PaymentSettings.objects.filter(pk=1).first()
+
     return render(request, "store/checkout.html", {
         "form": form,
         "cart_items": cart_items,
         "subtotal": subtotal,
         "delivery_charges": delivery_charges,
         "total": total,
+        "payment_settings": payment_settings,
     })
 
 
