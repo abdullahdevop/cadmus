@@ -1,0 +1,152 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Checkout | CADMUS{% endblock %}
+
+{% block content %}
+
+<section class="checkout-hero">
+    <p class="eyebrow">A LITTLE CLOSER TO YOURS</p>
+    <h1>Complete Your Order</h1>
+    <p>Just a few details before your CADMUS treasures reach you.</p>
+</section>
+
+<section class="checkout-section">
+
+    <form method="post"
+          enctype="multipart/form-data"
+          class="checkout-layout">
+
+        {% csrf_token %}
+
+        <div class="checkout-main">
+
+            {% if form.non_field_errors %}
+                <div class="form-errors">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="checkout-card">
+                <div class="checkout-card-heading">
+                    <span class="checkout-number">01</span>
+                    <div>
+                        <h2>Delivery Information</h2>
+                        <p>Where should we send your order?</p>
+                    </div>
+                </div>
+
+                <div class="checkout-fields">
+                    {% for field in form %}
+                        {% if field.name != "payment_method" and field.name != "payment_reference" and field.name != "payment_screenshot" %}
+                            <div class="checkout-field {% if field.name == 'address' or field.name == 'notes' %}full-width{% endif %}">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <div class="field-error">{{ field.errors }}</div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="checkout-card">
+                <div class="checkout-card-heading">
+                    <span class="checkout-number">02</span>
+                    <div>
+                        <h2>Payment Method</h2>
+                        <p>Choose how you would like to pay.</p>
+                    </div>
+                </div>
+
+                <div class="checkout-fields">
+                    <div class="checkout-field full-width">
+                        <label for="{{ form.payment_method.id_for_label }}">
+                            Select Payment Method
+                        </label>
+                        {{ form.payment_method }}
+                        {% if form.payment_method.errors %}
+                            <div class="field-error">{{ form.payment_method.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="checkout-field full-width">
+                        <label for="{{ form.payment_reference.id_for_label }}">
+                            Transaction ID / Reference
+                        </label>
+                        {{ form.payment_reference }}
+                        {% if form.payment_reference.errors %}
+                            <div class="field-error">{{ form.payment_reference.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="checkout-field full-width">
+                        <label for="{{ form.payment_screenshot.id_for_label }}">
+                            Payment Screenshot
+                        </label>
+                        {{ form.payment_screenshot }}
+                        {% if form.payment_screenshot.errors %}
+                            <div class="field-error">{{ form.payment_screenshot.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="payment-help">
+                    <p><strong>Bank Transfer:</strong> Account details will be shared by CADMUS.</p>
+                    <p><strong>Easypaisa / JazzCash:</strong> Payment details will be shared by CADMUS.</p>
+                    <p>For transfers, upload your payment proof. Our team will verify it manually.</p>
+                    <p>For Cash on Delivery, pay when your parcel arrives.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <aside class="checkout-summary">
+            <p class="eyebrow">YOUR SELECTION</p>
+            <h2>Order Summary</h2>
+
+            {% for item in cart_items %}
+                <div class="checkout-summary-item">
+                    <div>
+                        <h3>{{ item.product.name }}</h3>
+
+                        <div class="checkout-quantity">
+                            <span>Qty</span>
+                            <span class="checkout-quantity-number">
+                                {{ item.quantity }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <strong>Rs. {{ item.item_total|floatformat:0 }}</strong>
+                </div>
+            {% endfor %}
+
+            <div class="checkout-total-row">
+                <span>Subtotal</span>
+                <span>Rs. {{ subtotal|floatformat:0 }}</span>
+            </div>
+
+            <div class="checkout-total-row">
+                <span>Delivery</span>
+                <span>To be confirmed</span>
+            </div>
+
+            <div class="checkout-total-row final-total">
+                <strong>Total</strong>
+                <strong>Rs. {{ total|floatformat:0 }}</strong>
+            </div>
+
+            <button type="submit" class="place-order-button">
+                Place My Order
+            </button>
+
+            <p class="checkout-note">
+                Thank you for choosing CADMUS. Every little order means a lot.
+            </p>
+        </aside>
+
+    </form>
+
+</section>
+
+{% endblock %}

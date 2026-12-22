@@ -1,0 +1,151 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Your Cart | CADMUS{% endblock %}
+
+{% block content %}
+
+<section class="page-intro">
+    <p class="eyebrow">YOUR SELECTION</p>
+    <h1>Your Shopping Cart</h1>
+    <p>Review your little treasures before checkout.</p>
+</section>
+
+<section class="section">
+
+    {% if cart_items %}
+
+        <div class="cart-items">
+
+            {% for item in cart_items %}
+
+                <div class="cart-item">
+
+                    <div class="cart-item-image">
+                        {% if item.product.image %}
+                            <img
+                                src="{{ item.product.image.url }}"
+                                alt="{{ item.product.name }}"
+                            >
+                        {% else %}
+                            <div class="image-placeholder">CADMUS</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="cart-item-info">
+                        <h3>{{ item.product.name }}</h3>
+
+                        <p>Rs. {{ item.price|floatformat:0 }}</p>
+
+                        <p>
+                            Subtotal:
+                            Rs. {{ item.item_total|floatformat:0 }}
+                        </p>
+
+                        <form
+                            method="post"
+                            action="{% url 'update_cart' item.product.id %}"
+                            class="quantity-update-form"
+                        >
+                            {% csrf_token %}
+
+                            <label>Quantity</label>
+
+                            <div class="quantity-selector">
+
+                                <button
+                                    type="button"
+                                    class="quantity-btn"
+                                    onclick="changeQuantity(this, -1)"
+                                    aria-label="Decrease quantity"
+                                >−</button>
+
+                                <input
+                                    type="number"
+                                    name="quantity"
+                                    value="{{ item.quantity }}"
+                                    min="1"
+                                    max="{{ item.product.stock }}"
+                                    required
+                                >
+
+                                <button
+                                    type="button"
+                                    class="quantity-btn"
+                                    onclick="changeQuantity(this, 1)"
+                                    aria-label="Increase quantity"
+                                >+</button>
+
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="quantity-update-btn"
+                            >
+                                Update
+                            </button>
+                        </form>
+
+                        <form
+                            method="post"
+                            action="{% url 'remove_from_cart' item.product.id %}"
+                        >
+                            {% csrf_token %}
+                            <button type="submit">Remove</button>
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="cart-summary">
+            <h2>Cart Total</h2>
+            <h3>Rs. {{ total|floatformat:0 }}</h3>
+
+            <p>Delivery charges will be calculated at checkout.</p>
+
+            <a href="{% url 'shop' %}" class="button">
+                Continue Shopping
+            </a>
+
+            <a href="{% url 'checkout' %}" class="button">
+                Proceed to Checkout
+            </a>
+        </div>
+
+    {% else %}
+
+        <div class="empty-note">
+            <h2>Your cart is empty.</h2>
+            <p>Looks like you haven't added anything yet.</p>
+            <a href="{% url 'shop' %}" class="button">
+                Explore the Collection
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+<script>
+function changeQuantity(button, change) {
+
+    const input = button.parentElement.querySelector('input');
+
+    const currentQuantity = parseInt(input.value) || 1;
+    const min = parseInt(input.min);
+    const max = parseInt(input.max);
+
+    const newQuantity = currentQuantity + change;
+
+    if (newQuantity >= min && newQuantity <= max) {
+        input.value = newQuantity;
+    }
+}
+</script>
+
+{% endblock %}

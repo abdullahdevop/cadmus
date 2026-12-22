@@ -1,0 +1,183 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}{{ product.name }} | CADMUS{% endblock %}
+
+{% block content %}
+
+<section class="product-detail-page">
+
+    <div class="product-detail-image">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+            <div class="image-placeholder">
+                CADMUS
+                <small>Product photograph</small>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="product-detail-info">
+
+        <p class="eyebrow">THE CADMUS COLLECTION</p>
+
+        {% if product.category %}
+            <p class="detail-category">{{ product.category.name }}</p>
+        {% endif %}
+
+        <h1>{{ product.name }}</h1>
+
+        <div class="detail-price">
+            {% if product.sale_price %}
+                <span>Rs. {{ product.sale_price|floatformat:0 }}</span>
+                <del>Rs. {{ product.price|floatformat:0 }}</del>
+            {% else %}
+                <span>Rs. {{ product.price|floatformat:0 }}</span>
+            {% endif %}
+        </div>
+
+        <div class="detail-description">
+            {{ product.description|linebreaks }}
+        </div>
+
+        <div class="detail-stock">
+            {% if product.is_in_stock %}
+                <span class="available-dot"></span>
+                Available — {{ product.stock }} in stock
+            {% else %}
+                <span class="unavailable-dot"></span>
+                Currently out of stock
+            {% endif %}
+        </div>
+
+        {% if product.is_in_stock %}
+
+            <form
+                method="post"
+                action="{% url 'add_to_cart' product.id %}"
+                class="add-cart-form"
+            >
+                {% csrf_token %}
+
+                <div class="quantity-control">
+                    <label for="quantity">Quantity</label>
+
+                    <input
+                        type="number"
+                        id="quantity"
+                        name="quantity"
+                        value="1"
+                        min="1"
+                        max="{{ product.stock }}"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="add-cart-button">
+                    Add to Cart
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <button class="add-cart-button unavailable-button" disabled>
+                Out of Stock
+            </button>
+
+        {% endif %}
+
+        <div class="product-detail-note">
+            <p>Thoughtfully selected for your everyday moments.</p>
+            <p>Thank you for choosing CADMUS.</p>
+        </div>
+
+        <a href="{% url 'shop' %}" class="back-to-shop">
+            ← Continue Shopping
+        </a>
+
+    </div>
+
+</section>
+
+<section class="reviews-section">
+
+    <div class="section-heading">
+        <p class="eyebrow">CUSTOMER EXPERIENCES</p>
+        <h2>Reviews & Ratings</h2>
+    </div>
+
+    <div class="review-list">
+
+        {% for review in reviews %}
+
+            <div class="review-card">
+
+                <h3>{{ review.reviewer_name }}</h3>
+
+                <p class="review-stars">
+                    {% for star in "12345" %}
+                        {% if forloop.counter <= review.rating %}
+                            ★
+                        {% else %}
+                            ☆
+                        {% endif %}
+                    {% endfor %}
+                </p>
+
+                <p>{{ review.comment }}</p>
+
+                <small>{{ review.created_at|date:"d M Y" }}</small>
+
+            </div>
+
+        {% empty %}
+
+            <p>No reviews yet. Be the first to review this product.</p>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="review-form-container">
+
+        <h3>Write a Review</h3>
+
+        <form method="post" class="review-form">
+
+            {% csrf_token %}
+
+            {{ review_form.as_p }}
+
+            <button type="submit" class="add-cart-button">
+                Submit Review
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+{% if related_products %}
+
+<section class="related-products-section">
+
+    <div class="section-heading">
+        <p class="eyebrow">DISCOVER MORE</p>
+        <h2>You May Also Like</h2>
+    </div>
+
+    <div class="product-grid">
+
+        {% for product in related_products %}
+            {% include 'store/_product_card.html' %}
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

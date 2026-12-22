@@ -1,0 +1,65 @@
+
+<article class="product-card">
+
+    <!-- PRODUCT IMAGE -->
+    <a
+        class="product-image"
+        href="{% url 'product_detail' slug=product.slug %}"
+    >
+
+        {% if product.image %}
+            <img
+                src="{{ product.image.url }}"
+                alt="{{ product.name }}"
+            >
+        {% else %}
+            <div class="image-placeholder">
+                CADMUS
+                <br>
+                <small>Product photograph</small>
+            </div>
+        {% endif %}
+
+    </a>
+
+
+    <!-- PRODUCT INFORMATION -->
+    <div class="product-info">
+
+        <a
+            href="{% url 'product_detail' slug=product.slug %}"
+            class="product-name"
+        >
+            {{ product.name }}
+        </a>
+
+
+        <!-- PRICE -->
+        <p class="price">
+
+            {% if product.sale_price %}
+                Rs. {{ product.sale_price|floatformat:0 }}
+                <del class="small-note">
+                    Rs. {{ product.price|floatformat:0 }}
+                </del>
+            {% else %}
+                Rs. {{ product.price|floatformat:0 }}
+            {% endif %}
+
+        </p>
+
+
+        <!-- STOCK -->
+        {% if product.is_in_stock %}
+            <span class="stock-note">
+                In stock
+            </span>
+        {% else %}
+            <span class="stock-note sold-out">
+                Out of stock
+            </span>
+        {% endif %}
+
+    </div>
+
+</article>

@@ -1,0 +1,180 @@
+
+{% extends "store/base.html" %}
+
+{% block title %}Track Your Order | CADMUS{% endblock %}
+
+{% block content %}
+
+<section style="background:#f5eee5; padding:70px 20px; min-height:65vh;">
+
+    <div style="max-width:650px; margin:auto;">
+
+        <div style="text-align:center; margin-bottom:35px;">
+            <p style="letter-spacing:3px; color:#8b6260; font-size:11px;">
+                CADMUS ORDER SERVICES
+            </p>
+
+            <h1 style="font-family:Georgia,serif; color:#54121e; font-size:38px;">
+                Track Your Order
+            </h1>
+
+            <p style="color:#74645d; line-height:1.8;">
+                Enter your order details below to check the latest status of your purchase.
+            </p>
+        </div>
+
+        <div style="background:#fffaf4; padding:35px; border:1px solid #dfd0c2;">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div style="margin-bottom:22px;">
+                    <label for="order_number"
+                           style="display:block; margin-bottom:9px; font-size:12px; letter-spacing:1px;">
+                        ORDER NUMBER
+                    </label>
+
+                    <input
+                        type="text"
+                        id="order_number"
+                        name="order_number"
+                        placeholder="Example: CAD-XXXXXXXXXX"
+                        value="{{ request.POST.order_number|default:'' }}"
+                        required
+                        style="width:100%; padding:14px; border:1px solid #d8c8b9; background:#f8f1e9; box-sizing:border-box;"
+                    >
+                </div>
+
+                <div style="margin-bottom:25px;">
+                    <label for="phone"
+                           style="display:block; margin-bottom:9px; font-size:12px; letter-spacing:1px;">
+                        PHONE NUMBER
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="Enter the phone number used at checkout"
+                        value="{{ request.POST.phone|default:'' }}"
+                        required
+                        style="width:100%; padding:14px; border:1px solid #d8c8b9; background:#f8f1e9; box-sizing:border-box;"
+                    >
+                </div>
+
+                <button
+                    type="submit"
+                    style="width:100%; padding:16px; background:#54121e; color:#fffaf4; border:1px solid #54121e; letter-spacing:2px; cursor:pointer;">
+                    TRACK MY ORDER
+                </button>
+
+            </form>
+
+            {% if error %}
+                <p style="color:#a12b36; margin-top:20px; text-align:center;">
+                    {{ error }}
+                </p>
+            {% endif %}
+
+        </div>
+
+        {% if order %}
+
+            <div style="background:#fffaf4; padding:30px; margin-top:30px; border:1px solid #dfd0c2;">
+
+                <p style="font-size:11px; letter-spacing:2px; color:#8b6260;">
+                    ORDER DETAILS
+                </p>
+
+                <h2 style="font-family:Georgia,serif; color:#54121e;">
+                    {{ order.order_number }}
+                </h2>
+
+                <hr style="border:0; border-top:1px solid #dfd0c2;">
+
+                <p>
+                    <strong>Order Date:</strong>
+                    {{ order.created_at|date:"d M Y" }}
+                </p>
+
+                <p>
+                    <strong>Order Status:</strong>
+                    {{ order.get_order_status_display }}
+                </p>
+
+                <p>
+                    <strong>Payment Method:</strong>
+                    {{ order.get_payment_method_display }}
+                </p>
+
+                <p>
+                    <strong>Payment Status:</strong>
+                    {{ order.get_payment_status_display }}
+                </p>
+
+                <hr style="border:0; border-top:1px solid #dfd0c2;">
+
+                <h3 style="font-family:Georgia,serif; color:#54121e;">
+                    Items Ordered
+                </h3>
+
+                {% for item in order.items.all %}
+
+                    <div style="display:flex; justify-content:space-between; gap:15px; padding:12px 0; border-bottom:1px solid #eee2d7;">
+
+                        <span>
+                            {{ item.product_name }} × {{ item.quantity }}
+                        </span>
+
+                        <span>
+                            Rs. {{ item.price|floatformat:2 }}
+                        </span>
+
+                    </div>
+
+                {% endfor %}
+
+                <h3 style="text-align:right; color:#54121e; margin-top:25px;">
+                    Total: Rs. {{ order.total|floatformat:2 }}
+                </h3>
+
+                {% if order.order_status == "pending" %}
+                    <p style="color:#9a702e; margin-top:20px;">
+                        Your order is awaiting confirmation.
+                    </p>
+
+                {% elif order.order_status == "confirmed" %}
+                    <p style="color:#4c7655; margin-top:20px;">
+                        Your order has been confirmed.
+                    </p>
+
+                {% elif order.order_status == "processing" %}
+                    <p style="color:#4c7655; margin-top:20px;">
+                        Your order is being prepared.
+                    </p>
+
+                {% elif order.order_status == "shipped" %}
+                    <p style="color:#4c7655; margin-top:20px;">
+                        Your order has been shipped.
+                    </p>
+
+                {% elif order.order_status == "delivered" %}
+                    <p style="color:#4c7655; margin-top:20px;">
+                        Your order has been delivered. Thank you for shopping with CADMUS!
+                    </p>
+
+                {% elif order.order_status == "cancelled" %}
+                    <p style="color:#a12b36; margin-top:20px;">
+                        This order has been cancelled.
+                    </p>
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

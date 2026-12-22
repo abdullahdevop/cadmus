@@ -1,0 +1,53 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Order Received | CADMUS{% endblock %}
+
+{% block content %}
+
+<section class="section">
+    <div class="order-success">
+
+        <p class="eyebrow">THANK YOU FOR CHOOSING CADMUS</p>
+
+        <h1>Your Order Has Been Received!</h1>
+
+        <p>
+            Your order number is:
+            <strong>{{ order.order_number }}</strong>
+        </p>
+
+        {% if order.payment_method == "cod" %}
+
+            <p>
+                Your order is awaiting confirmation.
+                You will pay when your parcel arrives.
+            </p>
+
+        {% else %}
+
+            <p>
+                Your payment proof has been submitted.
+                Our team will verify your payment before confirming
+                your order.
+            </p>
+
+        {% endif %}
+
+        <p>
+            Payment Status:
+            <strong>{{ order.get_payment_status_display }}</strong>
+        </p>
+
+        <p>
+            Order Total:
+            <strong>Rs. {{ order.total|floatformat:0 }}</strong>
+        </p>
+
+        <a href="{% url 'shop' %}" class="button">
+            Continue Shopping
+        </a>
+
+    </div>
+</section>
+
+{% endblock %}

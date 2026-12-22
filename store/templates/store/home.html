@@ -1,0 +1,186 @@
+
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}CADMUS — One Page at a Time{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+
+<section class="cadmus-hero hero-banner">
+
+    <div class="hero-content">
+
+        <p class="eyebrow">A WORLD OF WORDS & WONDER</p>
+
+        <h1>
+            For the love<br>
+            of <em>little things.</em>
+        </h1>
+
+        <div class="hero-divider">
+            <span></span>
+            <span class="hero-star">✳</span>
+            <span></span>
+        </div>
+
+        <p>
+            Thoughtful treasures for readers, dreamers
+            and those who find magic in the everyday.
+        </p>
+
+        <a href="{% url 'shop' %}" class="button">
+            Explore the collection
+        </a>
+
+    </div>
+
+</section>
+
+<!-- BRAND INTRODUCTION -->
+
+<section class="brand-intro">
+
+    <p class="eyebrow">A LITTLE SOMETHING SPECIAL</p>
+
+    <h2>Made for the moments that matter.</h2>
+
+    <p>
+        From everyday totes to beautiful reading companions,
+        discover little pieces that make ordinary days feel special.
+    </p>
+
+</section>
+
+
+<!-- OUR COLLECTIONS -->
+
+<section class="cadmus-categories">
+
+    <div class="section-heading">
+        <p class="eyebrow">DISCOVER CADMUS</p>
+        <h2>Our Collections</h2>
+    </div>
+
+    <div class="category-grid">
+
+        {% for category in categories %}
+
+            <a
+                href="{% url 'shop' %}?category={{ category.slug }}"
+                class="category-tile"
+            >
+
+                <div class="category-image">
+
+                    {% if category.slug == "tote-bags" %}
+
+                        <img
+                            src="{% static 'store/images/bear-tote.png' %}"
+                            alt="CADMUS Tote Bags"
+                        >
+
+                    {% elif category.slug == "bookmarks" %}
+
+                        <img
+                            src="{% static 'store/images/bookmarks.png' %}"
+                            alt="CADMUS Bookmarks"
+                        >
+
+                    {% endif %}
+
+                </div>
+
+                <div class="category-info">
+
+                    <h3>{{ category.name }}</h3>
+
+                    {% if category.slug == "tote-bags" %}
+                        <p>Carry your stories everywhere.</p>
+                    {% elif category.slug == "bookmarks" %}
+                        <p>A little something for every chapter.</p>
+                    {% else %}
+                        <p>Discover the CADMUS collection.</p>
+                    {% endif %}
+
+                    <span>Explore Collection →</span>
+
+                </div>
+
+            </a>
+
+        {% empty %}
+
+            <p>No collections available yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- FEATURED PRODUCTS -->
+
+<section class="featured-section">
+
+    <div class="featured-heading">
+
+        <p class="eyebrow">THE CADMUS COLLECTION</p>
+
+        <h2>Little things worth keeping.</h2>
+
+        <p>Thoughtfully chosen for your everyday moments.</p>
+
+    </div>
+
+
+    <div class="featured-grid">
+
+        {% for product in featured_products %}
+
+            {% include "store/_product_card.html" %}
+
+        {% empty %}
+
+            <p class="empty-note">
+                No featured products available yet.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+
+    <div class="featured-button">
+
+        <a href="{% url 'shop' %}" class="button">
+            View All Products
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- BRAND STORY -->
+
+<section class="story-strip">
+
+    <p class="eyebrow">THE STORY OF CADMUS</p>
+
+    <h2>For the love of little things.</h2>
+
+    <p>
+        A world inspired by stories, creativity and the
+        little details that make life beautiful.
+    </p>
+
+    <a href="{% url 'about' %}" class="button">
+        Our Story
+    </a>
+
+</section>
+
+{% endblock %}

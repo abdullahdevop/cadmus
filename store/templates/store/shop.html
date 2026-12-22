@@ -1,0 +1,90 @@
+
+{% extends "store/base.html" %}
+
+{% block title %}
+    {% if selected_category %}
+        {{ selected_category|title }} | CADMUS
+    {% else %}
+        Shop All Products | CADMUS
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<section class="page-intro">
+    <p class="eyebrow">THE CADMUS COLLECTION</p>
+
+    {% if selected_category %}
+        <h1>{{ selected_category|title }}</h1>
+        <p>Explore our {{ selected_category|title }} collection.</p>
+    {% else %}
+        <h1>Shop CADMUS</h1>
+        <p>Find a little something for your everyday moments.</p>
+    {% endif %}
+</section>
+
+<section class="section">
+
+    <!-- SEARCH AND FILTERS -->
+    <form class="filters" method="get">
+
+        <input
+            type="search"
+            name="q"
+            value="{{ query }}"
+            placeholder="Search products..."
+            aria-label="Search products"
+        >
+
+        <select name="category" aria-label="Category">
+            <option value="">All categories</option>
+
+            {% for category in categories %}
+                <option
+                    value="{{ category.slug }}"
+                    {% if selected_category == category.slug %}selected{% endif %}
+                >
+                    {{ category.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="sort" aria-label="Sort products">
+            <option value="newest" {% if selected_sort == "newest" %}selected{% endif %}>
+                Newest first
+            </option>
+
+            <option value="price_low" {% if selected_sort == "price_low" %}selected{% endif %}>
+                Price: Low to High
+            </option>
+
+            <option value="price_high" {% if selected_sort == "price_high" %}selected{% endif %}>
+                Price: High to Low
+            </option>
+        </select>
+
+        <button class="button" type="submit">
+            Apply Filters
+        </button>
+
+    </form>
+
+
+    <!-- PRODUCTS -->
+    <div class="product-grid">
+
+        {% for product in products %}
+            {% include "store/_product_card.html" %}
+
+        {% empty %}
+            <p class="empty-note">
+                No products found in this collection.
+                Please try another category or search.
+            </p>
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}
